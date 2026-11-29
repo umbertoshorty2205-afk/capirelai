@@ -185,6 +185,36 @@ interface InstagramReelItem {
 
 const INSTAGRAM_REELS: InstagramReelItem[] = [
   {
+    id: 'reel-15-pdf-50-pagine-20-secondi',
+    badge: 'CINEMA 3D • VOCE ELEVENLABS ALESSANDRO + IG/TIKTOK SAFE',
+    title: "Reel 15 // Leggi qualsiasi PDF da 50 pagine in 20 secondi (Gratis)",
+    subtitle: "Dal brief Jarvis (29 Nov): piano sequenza cinematografico 3D con Bloom HDR, raggi volumetrici, bokeh, torre PDF da 50 pagine, scanner clausola nascosta, NotebookLM + Prompt R.O.F. #06 e anello neurale Axon, doppiato con ElevenLabs Alessandro (-14 LUFS)",
+    video: "/instagram/reels/reel-15-pdf-50-pagine-20-secondi.mp4",
+    poster: "/instagram/reels/reel-15-poster.jpg",
+    filename: "reel-15-pdf-50-pagine-20-secondi.mp4",
+    duration: "45.7 sec",
+    specs: "1080×1920 24fps • Cinema 3D Bloom + God-Rays • IG & TikTok Safe • ElevenLabs Alessandro",
+    caption: `Se leggi ancora PDF infiniti, contratti o dispense riga per riga, stai regalando ore della tua vita. Ti mostro come farlo gratis in 20 secondi. 📄⚡
+
+Che sia un preventivo, una dispensa universitaria o un contratto d'affitto, il rischio è saltare proprio la clausola che ti frega.
+
+Come farlo gratis in 2 passaggi:
+1️⃣ Apri NotebookLM (strumento ufficiale Google, gratis) e trascina il PDF dentro.
+2️⃣ Incolla questo prompt R.O.F.:
+"Riassumi questo documento in 5 punti semplici come se lo spiegassi a un amico. Evidenzia costi nascosti, scadenze e rischi citando la pagina esatta."
+
+In 20 secondi hai tutto chiaro, senza errori e con il link diretto alla pagina originale.
+
+🎁 Questo è uno dei 15 Prompt del nuovo Kit Operativo gratis su capirelai.com (link in bio).
+💬 Salva il video e commenta "PDF" qui sotto per ricevere subito il Kit completo!
+
+#CapirelAI #NotebookLM #PromptAI #ChatGPTItalia #Produttivita #AIItalia #PDF`,
+    pinnedComment: `📌 VUOI COPIARE TUTTI E 15 I PROMPT (PDF, EMAIL, PREVENTIVI, GDPR)?
+
+Scarica subito il nuovo Kit Operativo R.O.F. gratis su https://www.capirelai.com/#newsletter (link in bio @capirelai)!
+💬 Scrivi "PDF" qui sotto se lo testi oggi su un documento.`,
+  },
+  {
     id: 'reel-14-voice-cloning-neural-space',
     badge: 'NEURAL SPACE AXON • VOCE ELEVENLABS ALESSANDRO + IG/TIKTOK SAFE',
     title: "Reel 14 // Come Clonare la Tua Voce con l'AI in 60s (Neural Space 3D)",

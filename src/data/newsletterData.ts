@@ -31,8 +31,8 @@ export const AUTOMATION_SEQUENCE: AutomationEmailTemplate[] = [
   {
     step: 1,
     delayLabel: 'Giorno 0 (Invio Automatico Immediato)',
-    subject: 'Il tuo Kit Operativo R.O.F. (10 Prompt & Checklist PMI)',
-    previewText: 'Dentro: la formula R.O.F., 5 prompt anti-robot e la checklist GDPR per lavorare con l’AI.',
+    subject: 'Il tuo Kit Operativo R.O.F. (15 Prompt, 3 Workflow & Checklist PMI)',
+    previewText: 'Dentro: la formula R.O.F., 15 prompt copiancolla, 3 mini-workflow e la checklist GDPR.',
     goal: 'Consegna del Lead Magnet + primo contatto autentico + segmentazione',
     bodyText: `Ciao {{NOME}},
 
@@ -42,8 +42,8 @@ Qui sotto trovi l'accesso immediato al Kit Operativo promesso: niente teoria ast
 
 --- COSA TROVI NEL KIT ---
 1. La formula R.O.F. (Ruolo · Obiettivo · Formato) per smettere di ottenere risposte generiche
-2. I 5 prompt ad alto impatto (email, PDF/contratti, preventivi, riunioni, Excel)
-3. La checklist rapida Cloud vs AI Locale per non esporre dati aziendali
+2. I 15 prompt operativi ad alto impatto (email, PDF/contratti, preventivi, riunioni, Excel, AI Search & GDPR)
+3. I 3 mini-workflow no-code + checklist Cloud vs AI Locale per non esporre dati aziendali
 
 Scarica o leggi il Kit completo qui:
 https://capirelai.com/#newsletter

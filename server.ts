@@ -732,14 +732,14 @@ async function startServer() {
       }
 
       const safeName = escapeHtml(name);
-      const subject = 'Il tuo Kit Operativo R.O.F. (10 Prompt & Checklist PMI)';
-      const textContent = `Ciao ${name},\n\nbenvenuto in Radar AI Pratica (https://www.capirelai.com).\n\nIl tuo Kit Operativo R.O.F. (Ruolo · Obiettivo · Formato) + Checklist GDPR PMI è già sbloccato:\nScarica direttamente il file .md qui -> ${directKitUrl}\nOppure accedi dalla sezione Newsletter: https://www.capirelai.com/#newsletter\n\nRispondi pure a questa email scrivendo in 1 riga su quale attività perdi più tempo oggi (email, documenti/PDF, preventivi o fogli Excel): leggo ogni risposta.\n\nA presto,\nFondatore di Capire l'AI`;
+      const subject = 'Il tuo Kit Operativo R.O.F. (15 Prompt, 3 Workflow & Checklist PMI)';
+      const textContent = `Ciao ${name},\n\nbenvenuto in Radar AI Pratica (https://www.capirelai.com).\n\nIl tuo Kit Operativo R.O.F. completo (15 Prompt copiancolla + 3 mini-workflow no-code + Checklist GDPR PMI) è già sbloccato:\nScarica direttamente il file .md qui -> ${directKitUrl}\nOppure accedi dalla sezione Newsletter: https://www.capirelai.com/#newsletter\n\nDomanda veloce: rispondi pure a questa email scrivendo in 1 parola o 1 riga su quale attività perdi più tempo oggi (email, documenti/PDF, preventivi o Excel). Leggo ogni risposta.\n\nA presto,\nFondatore di Capire l'AI`;
       const htmlContent = `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #111827; line-height: 1.6;">
           <h2 style="color: #0284c7;">Benvenuto in Radar AI Pratica, ${safeName}</h2>
-          <p>Grazie per esserti iscritto su <strong>capirelai.com</strong>. Il tuo <strong>Kit Operativo R.O.F. + Checklist Tool &amp; GDPR PMI</strong> è sbloccato.</p>
+          <p>Grazie per esserti iscritto su <strong>capirelai.com</strong>. Il tuo <strong>Kit Operativo R.O.F. (15 Prompt, 3 Workflow No-Code &amp; Checklist GDPR PMI)</strong> è sbloccato.</p>
           <p>Scarica direttamente il file <code>.md</code> riservato agli iscritti con il pulsante qui sotto:</p>
-          <p><a href="${escapeHtml(directKitUrl)}" style="display:inline-block;padding:10px 18px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;">Scarica Kit Operativo R.O.F. (.md)</a></p>
+          <p><a href="${escapeHtml(directKitUrl)}" style="display:inline-block;padding:10px 18px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;">Scarica Kit Operativo R.O.F. (15 Prompt .md)</a></p>
           <p style="font-size: 13px; color: #4b5563;"><strong>Domanda veloce:</strong> rispondi a questa mail dicendomi in una riga su cosa perdi più tempo oggi (email, preventivi, PDF o Excel). Calibrerò i prossimi test reali su questo.</p>
           <hr style="border:none;border-top:1px solid #e5e7eb;margin:20px 0;" />
           <p style="font-size: 12px; color: #6b7280;">Capire l&apos;AI — Test pratici, zero fuffa.</p>

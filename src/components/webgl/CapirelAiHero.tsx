@@ -3,7 +3,8 @@ import { AxonCanvas } from './AxonCanvas';
 import { NewsletterSection } from '../NewsletterSection';
 import { FounderNewsletterModal } from '../FounderNewsletterModal';
 import { PromptHubSection } from '../PromptHubSection';
-import { testFirestoreConnection, type InquiryKind } from '../../lib/firebase';
+import { testFirestoreConnection, subscribeToNewsletter, type InquiryKind } from '../../lib/firebase';
+import { LEAD_MAGNET_ID } from '../../data/newsletterData';
 
 import initialArticles from '../../data/articles.json';
 
@@ -1336,6 +1337,28 @@ function ArticleReaderModal({
   onClose: () => void;
   onGoNewsletter: (sourceTitle: string) => void;
 }) {
+  const [inlineEmail, setInlineEmail] = useState('');
+  const [inlineConsent, setInlineConsent] = useState(false);
+  const [inlineBusy, setInlineBusy] = useState(false);
+  const [inlineErr, setInlineErr] = useState('');
+  const [inlineKitToken, setInlineKitToken] = useState('');
+  const [inlineKitEmail, setInlineKitEmail] = useState('');
+  const [inlineDispatched, setInlineDispatched] = useState(false);
+
+  useEffect(() => {
+    if (!article) return;
+    setInlineErr('');
+    setInlineBusy(false);
+    try {
+      const savedToken = localStorage.getItem('capirelai_kit_token_v1') || '';
+      const savedEmail = localStorage.getItem('capirelai_kit_email_v1') || '';
+      setInlineKitToken(savedToken);
+      setInlineKitEmail(savedEmail);
+    } catch {
+      // ignore storage errors
+    }
+  }, [article?.title]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -1345,6 +1368,68 @@ function ArticleReaderModal({
   }, [article, onClose]);
 
   if (!article) return null;
+
+  const triggerInlineDownload = (token: string) => {
+    if (!token) return;
+    const link = document.createElement('a');
+    link.href = `/api/newsletter/kit?token=${encodeURIComponent(token)}&download=1`;
+    link.download = 'kit-operativo-capirelai-rof-2026.md';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  const handleInlineSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setInlineErr('');
+
+    const cleanEmail = inlineEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setInlineErr('Inserisci un indirizzo email valido.');
+      return;
+    }
+    if (!inlineConsent) {
+      setInlineErr('Conferma il consenso per ricevere il Kit R.O.F.');
+      return;
+    }
+
+    setInlineBusy(true);
+    try {
+      const outcome = await subscribeToNewsletter({
+        email: cleanEmail,
+        name: 'Lettore',
+        segment: 'pmi',
+        source: `article_${article.title}`,
+        leadMagnet: LEAD_MAGNET_ID,
+        gdprConsent: true,
+      });
+
+      if (outcome.kitToken) {
+        setInlineKitToken(outcome.kitToken);
+        setInlineKitEmail(cleanEmail);
+        setInlineDispatched(Boolean(outcome.emailDispatched));
+        try {
+          localStorage.setItem('capirelai_kit_token_v1', outcome.kitToken);
+          localStorage.setItem('capirelai_kit_email_v1', cleanEmail);
+        } catch {
+          // ignore storage errors
+        }
+        window.dispatchEvent(new Event('capirelai-kit-unlocked'));
+        triggerInlineDownload(outcome.kitToken);
+      } else {
+        setInlineErr('Iscrizione registrata, ma il token di download non è disponibile ora. Prova dalla sezione Newsletter.');
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Errore durante la registrazione.';
+      if (msg.includes('Missing or insufficient permissions')) {
+        setInlineErr('Verifica indirizzo email e consenso privacy.');
+      } else {
+        setInlineErr(msg);
+      }
+    } finally {
+      setInlineBusy(false);
+    }
+  };
 
   return (
     <div
@@ -1447,21 +1532,143 @@ function ArticleReaderModal({
           </div>
         </div>
 
-        <div style={{ paddingTop: '16px', borderTop: '1px solid #222222', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-          <span style={{ fontSize: '12px', color: '#94a3b8' }}>
-            Vuoi ricevere i prossimi test AI e il Kit Operativo R.O.F. ogni settimana?
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              const title = article.title;
-              onClose();
-              onGoNewsletter(title);
-            }}
-            style={{ padding: '10px 18px', fontSize: '12px', fontWeight: 700, backgroundColor: '#38bdf8', border: 'none', color: '#020617', borderRadius: '6px', cursor: 'pointer' }}
-          >
-            Scarica il Kit nella Newsletter ↓
-          </button>
+        <div
+          style={{
+            marginTop: '18px',
+            padding: '18px',
+            borderRadius: '8px',
+            border: '1px solid rgba(56, 189, 248, 0.35)',
+            background: 'linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(15, 23, 42, 0.92))',
+          }}
+        >
+          {inlineKitToken ? (
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+              <div>
+                <div style={{ fontSize: '13px', fontWeight: 700, color: '#6ee7b7', marginBottom: '4px' }}>
+                  ✓ Kit Operativo R.O.F. (15 Prompt + 3 Workflow) sbloccato
+                </div>
+                <div style={{ fontSize: '11px', color: '#cbd5e1', lineHeight: 1.5 }}>
+                  {inlineDispatched
+                    ? `Copia inviata anche a ${inlineKitEmail}. Puoi scaricarlo subito qui a fianco.`
+                    : `Accesso attivo per ${inlineKitEmail || 'il tuo indirizzo'}.`}
+                </div>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                <a
+                  href={`/api/newsletter/kit?token=${encodeURIComponent(inlineKitToken)}&download=1`}
+                  download="kit-operativo-capirelai-rof-2026.md"
+                  style={{
+                    padding: '10px 16px',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    backgroundColor: '#10b981',
+                    color: '#022c22',
+                    borderRadius: '6px',
+                    textDecoration: 'none',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Scarica Kit (.md) ↓
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const title = article.title;
+                    onClose();
+                    onGoNewsletter(title);
+                  }}
+                  style={{
+                    padding: '10px 14px',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    backgroundColor: 'transparent',
+                    border: '1px solid rgba(148, 163, 184, 0.35)',
+                    color: '#e2e8f0',
+                    borderRadius: '6px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Leggi online in Newsletter →
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleInlineSubscribe} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div>
+                <div style={{ fontSize: '10px', fontWeight: 700, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>
+                  RISORSA GRATUITA CORRELATA
+                </div>
+                <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', lineHeight: 1.4 }}>
+                  Vuoi questi 15 prompt e 3 workflow già pronti da copiare?
+                </div>
+                <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '3px', lineHeight: 1.5 }}>
+                  Inserisci solo la tua email: ricevi subito il file <strong style={{ color: '#e2e8f0' }}>kit-operativo-capirelai-rof-2026.md</strong> con formula R.O.F. e checklist GDPR.
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'stretch' }}>
+                <input
+                  type="email"
+                  required
+                  value={inlineEmail}
+                  onChange={(e) => setInlineEmail(e.target.value)}
+                  placeholder="la-tua@email.it"
+                  aria-label="La tua email per ricevere il Kit"
+                  style={{
+                    flex: '1 1 220px',
+                    minWidth: '180px',
+                    padding: '10px 12px',
+                    fontSize: '13px',
+                    backgroundColor: '#020617',
+                    border: '1px solid rgba(148, 163, 184, 0.35)',
+                    borderRadius: '6px',
+                    color: '#ffffff',
+                    outline: 'none',
+                  }}
+                />
+                <button
+                  type="submit"
+                  disabled={inlineBusy}
+                  style={{
+                    padding: '10px 18px',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    backgroundColor: '#38bdf8',
+                    border: 'none',
+                    color: '#020617',
+                    borderRadius: '6px',
+                    cursor: inlineBusy ? 'wait' : 'pointer',
+                    opacity: inlineBusy ? 0.7 : 1,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {inlineBusy ? 'Invio...' : 'Sì, mandami il Kit gratis →'}
+                </button>
+              </div>
+
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '11px', color: '#94a3b8', cursor: 'pointer', lineHeight: 1.4 }}>
+                <input
+                  type="checkbox"
+                  checked={inlineConsent}
+                  onChange={(e) => setInlineConsent(e.target.checked)}
+                  style={{ marginTop: '2px', accentColor: '#38bdf8', cursor: 'pointer' }}
+                />
+                <span>
+                  Accetto di ricevere il Kit Operativo R.O.F. e la newsletter settimanale (GDPR, disiscrizione in 1 click).
+                </span>
+              </label>
+
+              {inlineErr && (
+                <div style={{ fontSize: '11px', color: '#fda4af', backgroundColor: 'rgba(136, 19, 55, 0.35)', border: '1px solid rgba(251, 113, 133, 0.35)', borderRadius: '5px', padding: '7px 10px' }}>
+                  {inlineErr}
+                </div>
+              )}
+
+              <div style={{ fontSize: '10px', color: '#94a3b8' }}>
+                Zero spam · 1 email a settimana con solo AI pratica · Disiscrizione in 1 click
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </div>

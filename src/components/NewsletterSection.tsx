@@ -67,21 +67,28 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
 
   useEffect(() => {
     fetchPublicMonetizationCatalog().then(setCatalog);
-    try {
-      const savedToken = localStorage.getItem(KIT_TOKEN_STORAGE_KEY) || '';
-      const savedEmail = localStorage.getItem(KIT_EMAIL_STORAGE_KEY) || '';
-      if (savedToken && savedEmail) {
-        setKitToken(savedToken);
-        setSuccessInfo({
-          alreadySubscribed: true,
-          emailDispatched: false,
-          provider: 'brevo',
-          email: savedEmail,
-        });
+    const syncSavedKit = () => {
+      try {
+        const savedToken = localStorage.getItem(KIT_TOKEN_STORAGE_KEY) || '';
+        const savedEmail = localStorage.getItem(KIT_EMAIL_STORAGE_KEY) || '';
+        if (savedToken && savedEmail) {
+          setKitToken(savedToken);
+          setSuccessInfo((prev) =>
+            prev || {
+              alreadySubscribed: true,
+              emailDispatched: false,
+              provider: 'brevo',
+              email: savedEmail,
+            }
+          );
+        }
+      } catch {
+        // ignore storage errors
       }
-    } catch {
-      // ignore storage errors
-    }
+    };
+    syncSavedKit();
+    window.addEventListener('capirelai-kit-unlocked', syncSavedKit);
+    return () => window.removeEventListener('capirelai-kit-unlocked', syncSavedKit);
   }, []);
 
   useEffect(() => {
@@ -156,7 +163,7 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
 
   const handleOpenGatedPreview = async () => {
     if (!kitToken) {
-      document.getElementById('nl-name')?.focus();
+      document.getElementById('nl-email')?.focus();
       setFormError('Iscriviti alla newsletter qui a fianco per sbloccare e leggere il file .md.');
       return;
     }
@@ -166,7 +173,7 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
 
   const handleDownloadKit = async () => {
     if (!kitToken) {
-      document.getElementById('nl-name')?.focus();
+      document.getElementById('nl-email')?.focus();
       setFormError('Iscriviti prima alla newsletter per poter scaricare il file .md.');
       return;
     }
@@ -200,12 +207,8 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
       setFormError('Inserisci un indirizzo email valido.');
       return;
     }
-    if (!name.trim()) {
-      setFormError('Inserisci il tuo nome o come preferisci essere chiamato.');
-      return;
-    }
     if (!gdprConsent) {
-      setFormError('Conferma il consenso per ricevere la newsletter e il Kit R.O.F.');
+      setFormError('Conferma il consenso per ricevere il Kit R.O.F. e la newsletter.');
       return;
     }
 
@@ -213,7 +216,7 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
     try {
       const outcome = await subscribeToNewsletter({
         email: cleanEmail,
-        name: name.trim(),
+        name: name.trim() || 'Lettore',
         segment,
         source: leadSource,
         leadMagnet: LEAD_MAGNET_ID,
@@ -314,11 +317,11 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
               Incluso gratuitamente all&apos;iscrizione
             </div>
             <h3 className="text-xl sm:text-2xl font-bold text-white leading-snug mb-4">
-              Kit Operativo R.O.F. + Checklist Tool &amp; Privacy PMI (Edizione 2026)
+              Kit Operativo R.O.F.: 15 Prompt Copiancolla + 3 Workflow No-Code (Edizione 2026)
             </h3>
             <p className="text-slate-300 text-sm leading-relaxed mb-6">
-              Subito dopo la conferma sblocchi il file completo da scaricare e ricevi la sequenza iniziale via email
-              con i casi pratici più utili per il tuo profilo.
+              Subito dopo la conferma sblocchi il file completo da scaricare e ricevi i flussi pronti via email
+              calibrati sul tuo lavoro reale.
             </p>
 
             <div className="space-y-4 border-t border-white/10 pt-6">
@@ -326,10 +329,10 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
                 <span className="font-mono text-xs text-sky-400 pt-0.5 shrink-0">01.</span>
                 <div>
                   <div className="text-sm font-semibold text-white">
-                    Formula R.O.F. (Ruolo · Obiettivo · Formato)
+                    15 Prompt R.O.F. (Email, PDF, Preventivi, Excel &amp; AI Search)
                   </div>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    5 prompt anti-robot copiabili per email commerciali, preventivi, analisi PDF e formule Excel.
+                    Divisi per comunicazione, analisi contratti/PDF da 50 pagine, automazioni e controllo anti-allucinazioni.
                   </p>
                 </div>
               </div>
@@ -338,10 +341,10 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
                 <span className="font-mono text-xs text-sky-400 pt-0.5 shrink-0">02.</span>
                 <div>
                   <div className="text-sm font-semibold text-white">
-                    Mappa Decisionale GDPR: Cloud vs AI Locale (Ollama)
+                    3 Mini-Workflow No-Code + Mappa GDPR Cloud vs Ollama
                   </div>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    Quando puoi usare ChatGPT/Claude in sicurezza e quando conviene un modello locale in azienda.
+                    Note vocali in task, PDF allegati in schede operative e bozze AI Search, più quando tenere i dati in locale.
                   </p>
                 </div>
               </div>
@@ -350,7 +353,7 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
                 <span className="font-mono text-xs text-sky-400 pt-0.5 shrink-0">03.</span>
                 <div>
                   <div className="text-sm font-semibold text-white">
-                    Sequenza automatica in 3 puntate + Radar settimanale
+                    Sequenza iniziale + Radar settimanale pratico
                   </div>
                   <p className="text-xs text-slate-400 mt-0.5">
                     Giorno 0 Kit completo · Giorno +3 Flussi senza codice · Giorno +6 Stack tool e costi reali. Cancellazione in 1 click.
@@ -361,7 +364,7 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
           </div>
 
           <div className="mt-8 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-            <span>Frequenza: 1 email / settimana · Zero spam</span>
+            <span>Zero spam · 1 email a settimana</span>
             {kitToken ? (
               <button
                 type="button"
@@ -374,7 +377,7 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  document.getElementById('nl-name')?.focus();
+                  document.getElementById('nl-email')?.focus();
                 }}
                 className="text-slate-300 hover:text-sky-300 cursor-pointer bg-transparent border-none p-0 font-medium"
               >
@@ -384,16 +387,16 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
           </div>
         </div>
 
-        {/* Colonna Destra: Form Iscrizione Reale */}
+        {/* Colonna Destra: Form Iscrizione Zero Attrito */}
         <div className="lg:col-span-5 bg-[#0e1017]/95 border border-sky-400/35 rounded-xl p-7 sm:p-8 flex flex-col justify-between">
           {!successInfo ? (
             <form onSubmit={handleSubscribe} className="space-y-4">
               <div>
                 <h3 className="text-lg font-bold text-white">
-                  Iscriviti e sblocca il Kit R.O.F.
+                  Vuoi questi 15 prompt già pronti?
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">
-                  Scegli il tuo profilo per ricevere esempi calibrati sul tuo lavoro reale.
+                  Inserisci la tua email per sbloccare subito il file .md completo.
                 </p>
               </div>
 
@@ -402,22 +405,6 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
                   Provenienza guida: <strong className="font-semibold">{leadSource}</strong>
                 </div>
               )}
-
-              <div>
-                <label htmlFor="nl-name" className="block text-xs font-medium text-slate-300 mb-1.5">
-                  Nome o Nickname *
-                </label>
-                <input
-                  id="nl-name"
-                  type="text"
-                  required
-                  maxLength={80}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Es. Marco"
-                  className="w-full h-11 px-3.5 bg-[#07080c] border border-white/15 focus:border-sky-400 rounded-lg text-sm text-white placeholder-slate-500 outline-none transition-colors"
-                />
-              </div>
 
               <div>
                 <label htmlFor="nl-email" className="block text-xs font-medium text-slate-300 mb-1.5">
@@ -435,21 +422,38 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
                 />
               </div>
 
-              <div>
-                <label htmlFor="nl-segment" className="block text-xs font-medium text-slate-300 mb-1.5">
-                  In quale ruolo lavori oggi?
-                </label>
-                <select
-                  id="nl-segment"
-                  value={segment}
-                  onChange={(e) => setSegment(e.target.value as SubscriberSegment)}
-                  className="w-full h-11 px-3.5 bg-[#07080c] border border-white/15 focus:border-sky-400 rounded-lg text-sm text-white outline-none transition-colors cursor-pointer"
-                >
-                  <option value="pmi">Titolare o Manager di PMI</option>
-                  <option value="professionista">Professionista / Consulente / Freelance</option>
-                  <option value="sviluppatore">Sviluppatore / Profilo Tech</option>
-                  <option value="curioso">Studente / Apprendimento pratico</option>
-                </select>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="nl-name" className="block text-xs font-medium text-slate-400 mb-1.5">
+                    Nome <span className="text-slate-500">(opzionale)</span>
+                  </label>
+                  <input
+                    id="nl-name"
+                    type="text"
+                    maxLength={80}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Es. Marco"
+                    className="w-full h-10 px-3 bg-[#07080c] border border-white/15 focus:border-sky-400 rounded-lg text-xs text-white placeholder-slate-500 outline-none transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="nl-segment" className="block text-xs font-medium text-slate-400 mb-1.5">
+                    Profilo
+                  </label>
+                  <select
+                    id="nl-segment"
+                    value={segment}
+                    onChange={(e) => setSegment(e.target.value as SubscriberSegment)}
+                    className="w-full h-10 px-3 bg-[#07080c] border border-white/15 focus:border-sky-400 rounded-lg text-xs text-white outline-none transition-colors cursor-pointer"
+                  >
+                    <option value="pmi">Titolare / PMI</option>
+                    <option value="professionista">Professionista / Freelance</option>
+                    <option value="sviluppatore">Sviluppatore / Tech</option>
+                    <option value="curioso">Studente / Pratico</option>
+                  </select>
+                </div>
               </div>
 
               <label className="flex items-start gap-2.5 text-xs text-slate-400 leading-relaxed cursor-pointer pt-1">
@@ -460,7 +464,7 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
                   className="mt-0.5 w-4 h-4 accent-sky-400 rounded cursor-pointer shrink-0"
                 />
                 <span>
-                  Accetto di ricevere il Kit R.O.F. e la newsletter settimanale di Capire l&apos;AI (GDPR). Posso disiscrivermi in qualsiasi momento.
+                  Accetto di ricevere il Kit R.O.F. e la newsletter settimanale (GDPR). Disiscrizione in 1 click.
                 </span>
               </label>
 
@@ -475,8 +479,12 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
                 disabled={submitting}
                 className="w-full h-12 px-5 bg-sky-400 hover:bg-sky-300 disabled:opacity-60 text-slate-950 font-bold text-sm rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
-                {submitting ? 'Registrazione in corso...' : 'Ricevi il Kit e Iscriviti Gratis'}
+                {submitting ? 'Invio in corso...' : 'Sì, mandami il Kit gratis →'}
               </button>
+
+              <p className="text-[11px] text-center text-slate-500 pt-0.5">
+                Zero spam. 1 email a settimana con solo AI pratica. Disiscrizione in 1 click.
+              </p>
             </form>
           ) : (
             <div className="space-y-4 py-2">

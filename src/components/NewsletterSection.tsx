@@ -32,6 +32,7 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
   const [email, setEmail] = useState('');
   const [segment, setSegment] = useState<SubscriberSegment>('pmi');
   const [gdprConsent, setGdprConsent] = useState(false);
+  const [showOptionalFields, setShowOptionalFields] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
@@ -317,11 +318,11 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
               Incluso gratuitamente all&apos;iscrizione
             </div>
             <h3 className="text-xl sm:text-2xl font-bold text-white leading-snug mb-4">
-              Kit Operativo R.O.F.: 15 Prompt Copiancolla + 3 Workflow No-Code (Edizione 2026)
+              Kit Operativo R.O.F.: 21 Prompt Copiancolla + 3 Workflow No-Code (Edizione 2026)
             </h3>
             <p className="text-slate-300 text-sm leading-relaxed mb-6">
-              Subito dopo la conferma sblocchi il file completo da scaricare e ricevi i flussi pronti via email
-              calibrati sul tuo lavoro reale.
+              Subito dopo la conferma sblocchi il file completo da scaricare e ricevi la sequenza pratica in 5 giorni
+              per risparmiare fino a 5 ore a settimana.
             </p>
 
             <div className="space-y-4 border-t border-white/10 pt-6">
@@ -329,10 +330,10 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
                 <span className="font-mono text-xs text-sky-400 pt-0.5 shrink-0">01.</span>
                 <div>
                   <div className="text-sm font-semibold text-white">
-                    15 Prompt R.O.F. (Email, PDF, Preventivi, Excel &amp; AI Search)
+                    21 Prompt R.O.F. in 3 blocchi (Email/PDF · Contenuti/Excel · Studio/GDPR)
                   </div>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    Divisi per comunicazione, analisi contratti/PDF da 50 pagine, automazioni e controllo anti-allucinazioni.
+                    7 prompt per email, preventivi e PDF da 50 pagine · 7 per contenuti, dati e brainstorming · 7 per apprendimento rapido e controllo anti-allucinazioni.
                   </p>
                 </div>
               </div>
@@ -341,10 +342,10 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
                 <span className="font-mono text-xs text-sky-400 pt-0.5 shrink-0">02.</span>
                 <div>
                   <div className="text-sm font-semibold text-white">
-                    3 Mini-Workflow No-Code + Mappa GDPR Cloud vs Ollama
+                    3 Mini-Workflow No-Code + Checklist Anti-Errore &amp; GDPR
                   </div>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    Note vocali in task, PDF allegati in schede operative e bozze AI Search, più quando tenere i dati in locale.
+                    Note vocali in task, PDF allegati in schede operative, workflow Reel/contenuti e mappa Cloud vs Ollama locale.
                   </p>
                 </div>
               </div>
@@ -353,10 +354,10 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
                 <span className="font-mono text-xs text-sky-400 pt-0.5 shrink-0">03.</span>
                 <div>
                   <div className="text-sm font-semibold text-white">
-                    Sequenza iniziale + Radar settimanale pratico
+                    Percorso 5 Giorni + Radar settimanale pratico
                   </div>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    Giorno 0 Kit completo · Giorno +3 Flussi senza codice · Giorno +6 Stack tool e costi reali. Cancellazione in 1 click.
+                    Giorno 0 Kit 21 Prompt · Giorno 1 Errore #1 R.O.F. · Giorno 2 Caso 1h→4min · Giorno 3 Stack tool · Giorno 4 Audit PMI.
                   </p>
                 </div>
               </div>
@@ -393,16 +394,16 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
             <form onSubmit={handleSubscribe} className="space-y-4">
               <div>
                 <h3 className="text-lg font-bold text-white">
-                  Vuoi questi 15 prompt già pronti?
+                  Scarica i 21 Prompt Copy-Paste gratis
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">
-                  Inserisci la tua email per sbloccare subito il file .md completo.
+                  Inserisci solo la tua email per sbloccare subito il file .md completo in 10 secondi.
                 </p>
               </div>
 
               {leadSource !== 'homepage' && (
                 <div className="px-3 py-2 bg-sky-500/10 border border-sky-400/25 rounded-md text-xs text-sky-200">
-                  Provenienza guida: <strong className="font-semibold">{leadSource}</strong>
+                  Provenienza: <strong className="font-semibold">{leadSource}</strong>
                 </div>
               )}
 
@@ -422,39 +423,51 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="nl-name" className="block text-xs font-medium text-slate-400 mb-1.5">
-                    Nome <span className="text-slate-500">(opzionale)</span>
-                  </label>
-                  <input
-                    id="nl-name"
-                    type="text"
-                    maxLength={80}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Es. Marco"
-                    className="w-full h-10 px-3 bg-[#07080c] border border-white/15 focus:border-sky-400 rounded-lg text-xs text-white placeholder-slate-500 outline-none transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label htmlFor="nl-segment" className="block text-xs font-medium text-slate-400 mb-1.5">
-                    Profilo
-                  </label>
-                  <select
-                    id="nl-segment"
-                    value={segment}
-                    onChange={(e) => setSegment(e.target.value as SubscriberSegment)}
-                    className="w-full h-10 px-3 bg-[#07080c] border border-white/15 focus:border-sky-400 rounded-lg text-xs text-white outline-none transition-colors cursor-pointer"
-                  >
-                    <option value="pmi">Titolare / PMI</option>
-                    <option value="professionista">Professionista / Freelance</option>
-                    <option value="sviluppatore">Sviluppatore / Tech</option>
-                    <option value="curioso">Studente / Pratico</option>
-                  </select>
-                </div>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowOptionalFields((prev) => !prev)}
+                  className="text-[11px] text-slate-400 hover:text-sky-300 bg-transparent border-none p-0 cursor-pointer"
+                >
+                  {showOptionalFields ? '▾ Nascondi profilo opzionale' : '▸ Personalizza profilo / nome (facoltativo)'}
+                </button>
               </div>
+
+              {showOptionalFields && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <label htmlFor="nl-name" className="block text-xs font-medium text-slate-400 mb-1.5">
+                      Nome <span className="text-slate-500">(opzionale)</span>
+                    </label>
+                    <input
+                      id="nl-name"
+                      type="text"
+                      maxLength={80}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Es. Marco"
+                      className="w-full h-10 px-3 bg-[#07080c] border border-white/15 focus:border-sky-400 rounded-lg text-xs text-white placeholder-slate-500 outline-none transition-colors"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="nl-segment" className="block text-xs font-medium text-slate-400 mb-1.5">
+                      Profilo
+                    </label>
+                    <select
+                      id="nl-segment"
+                      value={segment}
+                      onChange={(e) => setSegment(e.target.value as SubscriberSegment)}
+                      className="w-full h-10 px-3 bg-[#07080c] border border-white/15 focus:border-sky-400 rounded-lg text-xs text-white outline-none transition-colors cursor-pointer"
+                    >
+                      <option value="pmi">Titolare / PMI</option>
+                      <option value="professionista">Professionista / Freelance</option>
+                      <option value="sviluppatore">Sviluppatore / Tech</option>
+                      <option value="curioso">Studente / Pratico</option>
+                    </select>
+                  </div>
+                </div>
+              )}
 
               <label className="flex items-start gap-2.5 text-xs text-slate-400 leading-relaxed cursor-pointer pt-1">
                 <input
@@ -464,7 +477,7 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
                   className="mt-0.5 w-4 h-4 accent-sky-400 rounded cursor-pointer shrink-0"
                 />
                 <span>
-                  Accetto di ricevere il Kit R.O.F. e la newsletter settimanale (GDPR). Disiscrizione in 1 click.
+                  Accetto di ricevere il Kit 21 Prompt R.O.F. e 1 email pratica a settimana (GDPR). Disiscrizione in 1 click.
                 </span>
               </label>
 
@@ -479,11 +492,11 @@ export const NewsletterSection: React.FC<NewsletterSectionProps> = ({
                 disabled={submitting}
                 className="w-full h-12 px-5 bg-sky-400 hover:bg-sky-300 disabled:opacity-60 text-slate-950 font-bold text-sm rounded-lg transition-colors cursor-pointer whitespace-nowrap"
               >
-                {submitting ? 'Invio in corso...' : 'Sì, mandami il Kit gratis →'}
+                {submitting ? 'Invio in corso...' : 'Inviami il Kit 21 Prompt gratis →'}
               </button>
 
               <p className="text-[11px] text-center text-slate-500 pt-0.5">
-                Zero spam. 1 email a settimana con solo AI pratica. Disiscrizione in 1 click.
+                Solo 1 email utile a settimana. Zero spam. Ti cancelli in 1 click.
               </p>
             </form>
           ) : (

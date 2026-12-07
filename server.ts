@@ -366,6 +366,9 @@ async function startServer() {
           'public/instagram/reels/reel-14-poster.jpg',
           'public/instagram/reels/reel-15-pdf-50-pagine-20-secondi.mp4',
           'public/instagram/reels/reel-15-poster.jpg',
+          'public/instagram/reels/reel-16-workflow-instagram-ai.mp4',
+          'public/instagram/reels/reel-16-poster.jpg',
+          'public/assets/aistudio/ElevenLabs_2026-12-07T21_00_55_Alessandro_-_Stoic__Breathy___Steady_pvc_s50_sim75_v4_77581273.mp3',
           'reel-studio-3d/README.md',
           'reel-studio-3d/skills/CAPIRELAI_VIDEO_SKILLS.md',
           'reel-studio-3d/presets/ig-safe-zones.json',
@@ -379,6 +382,7 @@ async function startServer() {
           'reel-studio-3d/templates/ferrari-rof-macro-template.html',
           'reel-studio-3d/templates/neural-space-voice-template.html',
           'reel-studio-3d/templates/pdf-20sec-3d-template.html',
+          'reel-studio-3d/templates/instagram-workflow-3d-template.html',
           'reel-studio-3d/render-reel.mjs',
           'reel-studio-3d/render-reel-10.mjs',
           'reel-studio-3d/render-reel-11.mjs',
@@ -386,6 +390,7 @@ async function startServer() {
           'reel-studio-3d/render-reel-13.mjs',
           'reel-studio-3d/render-reel-14.mjs',
           'reel-studio-3d/render-reel-15.mjs',
+          'reel-studio-3d/render-reel-16.mjs',
           'automation/n8n-jarvis-leo-reel-workflow.json',
           'automation/creatomate-template-blueprint.json',
           'automation/README-AUTOMAZIONE-REEL.md',
@@ -736,15 +741,15 @@ async function startServer() {
       }
 
       const safeName = escapeHtml(name);
-      const subject = 'Il tuo Kit Operativo R.O.F. (15 Prompt, 3 Workflow & Checklist PMI)';
-      const textContent = `Ciao ${name},\n\nbenvenuto in Radar AI Pratica (https://www.capirelai.com).\n\nIl tuo Kit Operativo R.O.F. completo (15 Prompt copiancolla + 3 mini-workflow no-code + Checklist GDPR PMI) è già sbloccato:\nScarica direttamente il file .md qui -> ${directKitUrl}\nOppure accedi dalla sezione Newsletter: https://www.capirelai.com/#newsletter\n\nDomanda veloce: rispondi pure a questa email scrivendo in 1 parola o 1 riga su quale attività perdi più tempo oggi (email, documenti/PDF, preventivi o Excel). Leggo ogni risposta.\n\nA presto,\nFondatore di Capire l'AI`;
+      const subject = 'Ecco il tuo Kit 21 Prompt R.O.F. (+ 1 trucco da 2 minuti)';
+      const textContent = `Ciao ${name},\n\nbenvenuto in Radar AI Pratica (https://www.capirelai.com).\n\nIl tuo Kit Operativo R.O.F. completo (21 Prompt copiancolla + 3 mini-workflow no-code + Checklist Anti-Errore & GDPR) è già sbloccato:\nScarica direttamente il file .md qui -> ${directKitUrl}\nOppure accedi subito dalla pagina Kit: https://www.capirelai.com/kit\n\nMicro-azione da 10 secondi: rispondi pure a questa email scrivendo su quale attività perdi più tempo oggi (email, documenti/PDF, preventivi o Excel). Leggo ogni risposta personalmente.\n\nA presto,\nFondatore di Capire l'AI`;
       const htmlContent = `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #111827; line-height: 1.6;">
           <h2 style="color: #0284c7;">Benvenuto in Radar AI Pratica, ${safeName}</h2>
-          <p>Grazie per esserti iscritto su <strong>capirelai.com</strong>. Il tuo <strong>Kit Operativo R.O.F. (15 Prompt, 3 Workflow No-Code &amp; Checklist GDPR PMI)</strong> è sbloccato.</p>
+          <p>Grazie per esserti iscritto su <strong>capirelai.com</strong>. Il tuo <strong>Kit Operativo R.O.F. (21 Prompt Copiancolla, 3 Workflow No-Code &amp; Checklist Anti-Errore)</strong> è sbloccato.</p>
           <p>Scarica direttamente il file <code>.md</code> riservato agli iscritti con il pulsante qui sotto:</p>
-          <p><a href="${escapeHtml(directKitUrl)}" style="display:inline-block;padding:10px 18px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;">Scarica Kit Operativo R.O.F. (15 Prompt .md)</a></p>
-          <p style="font-size: 13px; color: #4b5563;"><strong>Domanda veloce:</strong> rispondi a questa mail dicendomi in una riga su cosa perdi più tempo oggi (email, preventivi, PDF o Excel). Calibrerò i prossimi test reali su questo.</p>
+          <p><a href="${escapeHtml(directKitUrl)}" style="display:inline-block;padding:10px 18px;background:#0284c7;color:#ffffff;text-decoration:none;border-radius:6px;font-weight:bold;">Scarica Kit 21 Prompt R.O.F. (.md)</a></p>
+          <p style="font-size: 13px; color: #4b5563;"><strong>Micro-azione veloce:</strong> rispondi a questa mail dicendomi qual è il compito più noioso del tuo lavoro (email, preventivi, PDF o Excel). Calibrerò i prossimi test reali su questo.</p>
           <hr style="border:none;border-top:1px solid #e5e7eb;margin:20px 0;" />
           <p style="font-size: 12px; color: #6b7280;">Capire l&apos;AI — Test pratici, zero fuffa.</p>
         </div>`;

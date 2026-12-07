@@ -286,10 +286,10 @@ export const PromptHubSection: React.FC<PromptHubSectionProps> = ({
             Lead Magnet Gratuito · Download immediato
           </p>
           <h3 className="mt-2 text-xl sm:text-2xl font-semibold text-white">
-            Vuoi il Kit AI 2026 completo (15 prompt pronti + 5 tool testati in italiano)?
+            Vuoi il Kit AI 2026 completo (21 prompt R.O.F. + 3 workflow pronti)?
           </h3>
           <p className="mt-2 text-sm text-slate-300 leading-relaxed">
-            Iscriviti alla newsletter gratuita di Capire l&apos;AI: sblocchi subito il file operativo `.md` scaricabile e ricevi un solo workflow pratico testato a settimana. Zero spam.
+            Inserisci solo la tua email: sblocchi subito il file operativo `.md` scaricabile per risparmiare fino a 5 ore a settimana. Zero spam.
           </p>
         </div>
 

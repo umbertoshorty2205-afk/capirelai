@@ -185,6 +185,34 @@ interface InstagramReelItem {
 
 const INSTAGRAM_REELS: InstagramReelItem[] = [
   {
+    id: 'reel-16-workflow-instagram-ai',
+    badge: 'WORKFLOW 3D 2026 • VOCE ELEVENLABS ALESSANDRO + IG/TIKTOK SAFE',
+    title: "Reel 16 // Smetti di postare a caso: il Workflow AI in 3 Step da 10 minuti",
+    subtitle: "Dal brief Jarvis (7 Dic): piano sequenza 3D nello spazio neurale Axon con feed Caos vs R.O.F., diagnosi algoritmo, pipeline 3 nodi (Perplexity -> Prompt R.O.F. #09 -> Commenta KIT), badge 10m e CTA capirelai.com/kit, doppiato con la tua voce ElevenLabs Alessandro (-14 LUFS)",
+    video: "/instagram/reels/reel-16-workflow-instagram-ai.mp4",
+    poster: "/instagram/reels/reel-16-poster.jpg",
+    filename: "reel-16-workflow-instagram-ai.mp4",
+    duration: "46.5 sec",
+    specs: "1080×1920 24fps • Cinema 3D Axon + Conduit Pipeline • IG & TikTok Safe • ElevenLabs Alessandro",
+    caption: `Se posti ancora su Instagram a caso sperando nell'algoritmo, stai bruciando ore per niente. ⏳📉
+
+Chi improvvisa finisce per pubblicare contenuti generici che nessuno salva e nessuno commenta.
+
+Il workflow fisso in 3 step da 10 minuti:
+1️⃣ Perplexity -> trova le 3 domande reali che il tuo pubblico fa oggi (zero argomenti inventati).
+2️⃣ Claude / ChatGPT con Prompt R.O.F. #09 -> gancio nei primi 2 secondi + 1 problema reale + zero frasi da robot.
+3️⃣ Chiudi con una CTA magnetica ("Commenta KIT") per trasformare le views in iscritti.
+
+🎁 Questo workflow usa uno dei 21 Prompt Copy-Paste del nuovo Kit gratuito su capirelai.com/kit (basta solo la tua email).
+💬 Commenta "KIT" qui sotto o vai al link in bio @capirelai!
+
+#CapirelAI #InstagramAI #PromptAI #ContentCreation #ChatGPTItalia #Perplexity #Produttivita`,
+    pinnedComment: `📌 VUOI COPIARE TUTTI E 21 I PROMPT R.O.F. + I 3 WORKFLOW PRONTI?
+
+Scarica gratis il Kit Operativo 2026 su https://www.capirelai.com/kit (solo email, zero spam)!
+💬 Commenta "KIT" qui sotto se vuoi usarlo già per il prossimo Reel.`,
+  },
+  {
     id: 'reel-15-pdf-50-pagine-20-secondi',
     badge: 'CINEMA 3D • VOCE ELEVENLABS ALESSANDRO + IG/TIKTOK SAFE',
     title: "Reel 15 // Leggi qualsiasi PDF da 50 pagine in 20 secondi (Gratis)",
@@ -1575,7 +1603,7 @@ function ArticleReaderModal({
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
               <div>
                 <div style={{ fontSize: '13px', fontWeight: 700, color: '#6ee7b7', marginBottom: '4px' }}>
-                  ✓ Kit Operativo R.O.F. (15 Prompt + 3 Workflow) sbloccato
+                  ✓ Kit Operativo R.O.F. (21 Prompt + 3 Workflow) sbloccato
                 </div>
                 <div style={{ fontSize: '11px', color: '#cbd5e1', lineHeight: 1.5 }}>
                   {inlineDispatched
@@ -1626,13 +1654,13 @@ function ArticleReaderModal({
             <form onSubmit={handleInlineSubscribe} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div>
                 <div style={{ fontSize: '10px', fontWeight: 700, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>
-                  RISORSA GRATUITA CORRELATA
+                  ASPETTA · PRENDI IL KIT PRIMA DI CHIUDERE
                 </div>
                 <div style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', lineHeight: 1.4 }}>
-                  Vuoi questi 15 prompt e 3 workflow già pronti da copiare?
+                  Vuoi i 21 Prompt Copy-Paste per risparmiare 5 ore a settimana?
                 </div>
                 <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '3px', lineHeight: 1.5 }}>
-                  Inserisci solo la tua email: ricevi subito il file <strong style={{ color: '#e2e8f0' }}>kit-operativo-capirelai-rof-2026.md</strong> con formula R.O.F. e checklist GDPR.
+                  Inserisci solo la tua email: ricevi subito <strong style={{ color: '#e2e8f0' }}>kit-operativo-capirelai-rof-2026.md</strong> con formula R.O.F., 3 workflow e checklist GDPR.
                 </div>
               </div>
 
@@ -2219,15 +2247,28 @@ export default function CapirelAiHero() {
 
     const resolveTargetFromUrl = (): string | null => {
       const hashTarget = window.location.hash.replace(/^#/, '').toLowerCase();
+      if (hashTarget === 'kit') return 'newsletter';
       if (KNOWN_SECTIONS.has(hashTarget)) return hashTarget;
 
       const pathSeg = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+      if (pathSeg === 'kit') return 'newsletter';
       if (KNOWN_SECTIONS.has(pathSeg)) return pathSeg;
       return null;
     };
 
     const syncFromUrl = () => {
       const rawHash = window.location.hash.replace(/^#/, '').toLowerCase();
+      const rawPath = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+      if (rawHash === 'reel-16') {
+        setInitialInstagramReelId('reel-16-workflow-instagram-ai');
+        setIsInstagramOpen(true);
+        return;
+      }
+      if (rawHash === 'reel-15') {
+        setInitialInstagramReelId('reel-15-pdf-50-pagine-20-secondi');
+        setIsInstagramOpen(true);
+        return;
+      }
       if (rawHash === 'reel-14' || rawHash === 'instagram-studio' || rawHash === 'studio') {
         setInitialInstagramReelId('reel-14-voice-cloning-neural-space');
         setIsInstagramOpen(true);
@@ -2258,9 +2299,12 @@ export default function CapirelAiHero() {
         setIsInstagramOpen(true);
         return;
       }
+      if (rawPath === 'kit' || rawHash === 'kit') {
+        setNewsletterSource('capirelai.com/kit');
+      }
       const target = resolveTargetFromUrl();
       if (!target) return;
-      if (window.location.pathname !== '/' && target !== 'hero') {
+      if (window.location.pathname !== '/' && rawPath !== 'kit' && target !== 'hero') {
         window.history.replaceState(null, '', `/#${target}`);
       }
       requestAnimationFrame(() => {
@@ -2275,6 +2319,9 @@ export default function CapirelAiHero() {
         if (el) {
           const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 72);
           window.scrollTo({ top, behavior: 'smooth' });
+        }
+        if (rawPath === 'kit' || rawHash === 'kit') {
+          document.getElementById('nl-email')?.focus({ preventScroll: true });
         }
       }, 260);
     };

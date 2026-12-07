@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "/three/build/three.module.js",
+    "three/addons/": "/three/examples/jsm/"
+  }
+}
+</script>
+<style>
+  @font-face { font-family: 'JBMono'; src: url('/fonts/JetBrainsMono-Bold.ttf') format('truetype'); font-weight: 700; }
+  @font-face { font-family: 'JBMonoReg'; src: url('/fonts/JetBrainsMono-Regular.ttf') format('truetype'); font-weight: 400; }
+  @font-face { font-family: 'DisplaySans'; src: url('/fonts/LiberationSans-Bold.ttf') format('truetype'); font-weight: 800; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #02040a;
+    color: #f8fafc;
+    font-family: 'DisplaySans', 'DejaVu Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transform-origin: 0 0;
+  }
+
+  #webgl-canvas {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    display: block;
+    z-index: 1;
+  }
+
+  #vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 50%, rgba(2,4,10,0) 36%, rgba(2,4,14,0.62) 82%, rgba(0,1,4,0.95) 100%),
+      linear-gradient(180deg, rgba(0,1,4,0.88) 0%, rgba(2,4,10,0) 22%, rgba(2,4,10,0) 74%, rgba(0,1,4,0.90) 100%);
+  }
+
+  #scan-grid { display: none; }
+
+  #film-grain { display: none; }
+
+  #stage {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+  }
+
+  .scene-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  /* IG & TikTok Safe Top Brand (y >= 215px) */
+  #top-brand {
+    position: absolute;
+    top: 215px;
+    left: 64px;
+    right: 64px;
+    z-index: 15;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+    font-family: 'JBMono', monospace;
+    font-size: 20px;
+    letter-spacing: 0.20em;
+    color: rgba(56, 189, 248, 0.94);
+    text-transform: uppercase;
+  }
+  #top-brand .bar {
+    width: 28px;
+    height: 2px;
+    background: #38bdf8;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+  }
+
+  /* BEAT 1: Hook — BASTA POST A CASO */
+  #b1-badge {
+    margin-top: 262px;
+    font-family: 'JBMono', monospace;
+    font-size: 20px;
+    letter-spacing: 0.14em;
+    color: #bae6fd;
+    background: rgba(4, 10, 24, 0.92);
+    border: 1.5px solid rgba(56, 189, 248, 0.58);
+    padding: 8px 22px;
+    border-radius: 10px;
+  }
+  #b1-title {
+    margin-top: 14px;
+    width: 860px;
+    text-align: center;
+    font-size: 70px;
+    line-height: 0.98;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-shadow: 0 10px 42px rgba(0, 0, 0, 0.95);
+  }
+  #b1-title .cyan { color: #38bdf8; text-shadow: 0 0 32px rgba(56,189,248,0.5), 0 10px 30px rgba(0,0,0,0.9); }
+  #b1-title .red { color: #fb7185; text-shadow: 0 0 32px rgba(251,113,133,0.5), 0 10px 30px rgba(0,0,0,0.9); }
+  #b1-sub {
+    margin-top: 14px;
+    font-family: 'JBMono', monospace;
+    font-size: 21px;
+    color: #4ade80;
+    background: rgba(6, 22, 18, 0.92);
+    border: 1.5px solid rgba(74, 222, 128, 0.52);
+    padding: 8px 22px;
+    border-radius: 10px;
+  }
+
+  /* BEAT 2: Problema */
+  #b2-card {
+    margin-top: 262px;
+    width: 840px;
+    background: rgba(4, 9, 22, 0.92);
+    border: 2px solid rgba(251, 113, 133, 0.62);
+    border-radius: 20px;
+    padding: 18px 28px;
+    box-shadow: 0 22px 68px rgba(0, 0, 0, 0.88);
+  }
+  .step-eye {
+    font-family: 'JBMono', monospace;
+    font-size: 19px;
+    letter-spacing: 0.16em;
+    color: #38bdf8;
+    margin-bottom: 6px;
+  }
+  .step-h {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.04;
+    color: #ffffff;
+  }
+  .step-h .cyan { color: #38bdf8; }
+  .step-h .red { color: #fb7185; }
+  .step-h .amber { color: #fbbf24; }
+  .step-h .green { color: #4ade80; }
+  .step-sub {
+    margin-top: 8px;
+    font-family: 'JBMono', monospace;
+    font-size: 20px;
+    color: #cbd5e1;
+  }
+
+  #b2-warn {
+    position: absolute;
+    top: 1290px;
+    left: 110px;
+    width: 800px;
+    text-align: center;
+    font-family: 'JBMono', monospace;
+    font-size: 23px;
+    font-weight: 700;
+    color: #fef08a;
+    background: rgba(24, 16, 4, 0.95);
+    border: 2px solid rgba(251, 191, 36, 0.72);
+    border-radius: 14px;
+    padding: 11px 22px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.88);
+  }
+
+  /* BEAT 3: Workflow in 3 Step */
+  #b3-stack {
+    margin-top: 256px;
+    width: 845px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .b3-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(4, 10, 24, 0.94);
+    border: 2px solid rgba(56, 189, 248, 0.25);
+    border-radius: 16px;
+    padding: 12px 20px;
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.82);
+  }
+  .b3-num {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JBMono', monospace;
+    font-size: 24px;
+    font-weight: 800;
+    background: rgba(56, 189, 248, 0.16);
+    color: #38bdf8;
+    border: 1.5px solid rgba(56, 189, 248, 0.55);
+  }
+  .b3-num.green {
+    background: rgba(74, 222, 128, 0.16);
+    color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.65);
+  }
+  .b3-num.amber {
+    background: rgba(251, 191, 36, 0.16);
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.65);
+  }
+  .b3-label {
+    font-size: 28px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.1;
+  }
+  .b3-desc {
+    margin-top: 3px;
+    font-family: 'JBMonoReg', monospace;
+    font-size: 18px;
+    color: #cbd5e1;
+  }
+
+  /* BEAT 4: Output 10 Minuti */
+  #b4-card {
+    margin-top: 262px;
+    width: 840px;
+    background: rgba(4, 10, 24, 0.93);
+    border: 2px solid rgba(74, 222, 128, 0.65);
+    border-radius: 20px;
+    padding: 18px 28px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.88);
+  }
+
+  /* BEAT 5: Outro CTA Kit 21 Prompt */
+  #b5-card {
+    margin-top: 264px;
+    width: 840px;
+    text-align: center;
+    background: rgba(3, 8, 20, 0.93);
+    border: 2px solid rgba(56, 189, 248, 0.68);
+    border-radius: 24px;
+    padding: 24px 30px;
+    box-shadow: 0 28px 90px rgba(0, 0, 0, 0.92);
+  }
+  #b5-pill {
+    display: inline-block;
+    font-family: 'JBMono', monospace;
+    font-size: 20px;
+    color: #020617;
+    background: #38bdf8;
+    padding: 7px 18px;
+    border-radius: 8px;
+    letter-spacing: 0.10em;
+  }
+  #b5-url {
+    margin-top: 12px;
+    font-size: 62px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    text-shadow: 0 0 34px rgba(56, 189, 248, 0.45);
+  }
+  #b5-desc {
+    margin-top: 8px;
+    font-family: 'JBMonoReg', monospace;
+    font-size: 22px;
+    color: #e2e8f0;
+    line-height: 1.32;
+  }
+  #b5-cta {
+    margin-top: 12px;
+    font-family: 'JBMono', monospace;
+    font-size: 24px;
+    color: #4ade80;
+    letter-spacing: 0.08em;
+  }
+
+  /* Kinetic Subtitles — IG & TikTok safe zone (bottom >= 395px, right >= 136px) */
+  #sub-wrap {
+    position: absolute;
+    bottom: 395px;
+    left: 64px;
+    right: 136px;
+    z-index: 25;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  #sub-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px 11px;
+    max-width: 820px;
+    background: rgba(2, 6, 18, 0.92);
+    border: 2px solid rgba(56, 189, 248, 0.42);
+    border-radius: 16px;
+    padding: 13px 24px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.92);
+  }
+  .sub-word {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    color: #94a3b8;
+    text-transform: uppercase;
+  }
+  .sub-word.active { color: #38bdf8; text-shadow: 0 0 20px rgba(56, 189, 248, 0.65); }
+  .sub-word.active-amber { color: #fbbf24; text-shadow: 0 0 20px rgba(251, 191, 36, 0.62); }
+  .sub-word.active-red { color: #fb7185; text-shadow: 0 0 20px rgba(251, 113, 133, 0.62); }
+  .sub-word.active-green { color: #4ade80; text-shadow: 0 0 20px rgba(74, 222, 128, 0.62); }
+
+  #progress-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    z-index: 30;
+  }
+  #progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #4ade80, #fbbf24);
+  }
+</style>
+</head>
+<body>
+  <canvas id="webgl-canvas"></canvas>
+  <div id="vignette"></div>
+  <div id="scan-grid"></div>
+  <div id="film-grain"></div>
+
+  <div id="top-brand">
+    <span class="bar"></span>
+    <span>@CAPIRELAI • WORKFLOW CONTENUTI AI</span>
+    <span class="bar"></span>
+  </div>
+
+  <div id="stage">
+    <!-- BEAT 1: Hook -->
+    <div class="scene-layer" id="beat1">
+      <div id="b1-badge">METODO 2026 • ZERO POST A CASO</div>
+      <div id="b1-title">
+        BASTA POSTARE <span class="red">A CASO</span><br/>
+        USA UN <span class="cyan">WORKFLOW AI</span>
+      </div>
+      <div id="b1-sub">PERPLEXITY · PROMPT R.O.F. #09 · CTA KIT</div>
+    </div>
+
+    <!-- BEAT 2: Problema -->
+    <div class="scene-layer" id="beat2">
+      <div id="b2-card">
+        <div class="step-eye" style="color:#fb7185;">ERRORE COMUNE • CONTENUTI GENERICI</div>
+        <div class="step-h"><span class="red">IMPROVVISARE</span> BRUCIA ORE E VIEWS</div>
+        <div class="step-sub">Senza dati e struttura escono script da robot che nessuno salva</div>
+      </div>
+      <div id="b2-warn">IL SEGRETO È UN FLUSSO FISSO IN 3 STEP DA 10 MINUTI</div>
+    </div>
+
+    <!-- BEAT 3: Workflow 3 Step -->
+    <div class="scene-layer" id="beat3">
+      <div id="b3-stack">
+        <div class="b3-item" id="b3-step1">
+          <div class="b3-num">01</div>
+          <div>
+            <div class="b3-label">PERPLEXITY → 3 DOMANDE REALI</div>
+            <div class="b3-desc">Cerchi cosa chiede oggi il pubblico, mai argomenti a caso</div>
+          </div>
+        </div>
+        <div class="b3-item" id="b3-step2">
+          <div class="b3-num green">02</div>
+          <div>
+            <div class="b3-label">CLAUDE / CHATGPT → PROMPT R.O.F. #09</div>
+            <div class="b3-desc">Hook nei primi 2 secondi + problema reale + zero cliché AI</div>
+          </div>
+        </div>
+        <div class="b3-item" id="b3-step3">
+          <div class="b3-num amber">03</div>
+          <div>
+            <div class="b3-label">CTA MAGNETICA → COMMENTA &quot;KIT&quot;</div>
+            <div class="b3-desc">Trasformi views in commenti e iscritti su capirelai.com/kit</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BEAT 4: Risultato -->
+    <div class="scene-layer" id="beat4">
+      <div id="b4-card">
+        <div class="step-eye" style="color:#4ade80;">SISTEMA REPLICABILE • 21 PROMPT R.O.F.</div>
+        <div class="step-h"><span class="green">10 MINUTI</span> A SCRIPT + PIÙ SALVATAGGI</div>
+        <div class="step-sub">Tutto pronto dentro il nuovo Kit gratuito da 21 Prompt</div>
+      </div>
+    </div>
+
+    <!-- BEAT 5: Outro CTA -->
+    <div class="scene-layer" id="beat5">
+      <div id="b5-card">
+        <div id="b5-pill">KIT GRATIS · 21 PROMPT + 3 WORKFLOW</div>
+        <div id="b5-url">capirelai.com/kit</div>
+        <div id="b5-desc">
+          Scarica gratis i 21 Prompt Copy-Paste per email,<br/>
+          PDF, contenuti e analisi dati (solo la tua email)
+        </div>
+        <div id="b5-cta">COMMENTA &quot;KIT&quot; O LINK IN BIO</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sub-wrap">
+    <div id="sub-pill"></div>
+  </div>
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const urlScale = Number(new URLSearchParams(location.search).get('scale') || '1');
+if (urlScale > 0 && urlScale !== 1) {
+  document.documentElement.style.width = `${Math.round(1080 * urlScale)}px`;
+  document.documentElement.style.height = `${Math.round(1920 * urlScale)}px`;
+  document.documentElement.style.overflow = 'hidden';
+  document.body.style.transform = `scale(${urlScale})`;
+}
+
+const CUES = await (await fetch('/cues.json')).json();
+const DURATION = CUES.duration;
+const PHRASES = CUES.phrases;
+
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function smoothstep(e0, e1, x) {
+  const t = clamp01((x - e0) / (e1 - e0));
+  return t * t * (3 - 2 * t);
+}
+function springPop(tLocal, freq = 14, damp = 6.5) {
+  if (tLocal <= 0) return 0;
+  if (tLocal > 1.2) return 1;
+  return 1 - Math.exp(-damp * tLocal) * Math.cos(freq * tLocal);
+}
+function hash01(seed) {
+  const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453123;
+  return x - Math.floor(x);
+}
+
+await document.fonts.ready;
+
+const canvas = document.getElementById('webgl-canvas');
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: false,
+  powerPreference: 'high-performance',
+  preserveDrawingBuffer: true,
+});
+renderer.setSize(360, 640, false);
+renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x010308);
+scene.fog = new THREE.FogExp2(0x02040c, 0.036);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+pmrem.dispose();
+
+scene.add(new THREE.HemisphereLight(0x93c5fd, 0x040816, 0.90));
+const cyanKey = new THREE.PointLight(0x38bdf8, 28, 34, 1.35);
+scene.add(cyanKey);
+const emeraldRim = new THREE.PointLight(0x4ade80, 22, 34, 1.35);
+scene.add(emeraldRim);
+const dirLight = new THREE.DirectionalLight(0xe0f2fe, 1.8);
+dirLight.position.set(-4, 6, 5);
+scene.add(dirLight);
+
+const camera = new THREE.PerspectiveCamera(38, 1080 / 1920, 0.1, 140);
+
+function createGlowParticleTex() {
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 64;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.28, 'rgba(186,230,253,0.92)');
+  g.addColorStop(0.65, 'rgba(56,189,248,0.32)');
+  g.addColorStop(1, 'rgba(2,4,10,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const particleTex = createGlowParticleTex();
+
+// Starfield + Soft Volumetric Light Shafts (no hard cone edge)
+const starCount = 650;
+const starPos = new Float32Array(starCount * 3);
+const starCol = new Float32Array(starCount * 3);
+for (let i = 0; i < starCount; i++) {
+  const s1 = hash01(i * 3 + 1);
+  const s2 = hash01(i * 3 + 2);
+  const s3 = hash01(i * 3 + 3);
+  starPos[i * 3] = (s1 - 0.5) * 48;
+  starPos[i * 3 + 1] = (s2 - 0.5) * 36;
+  starPos[i * 3 + 2] = 6 - s3 * 64;
+  const tint = s3 > 0.72 ? [0.22, 0.78, 1.0] : s3 > 0.45 ? [0.29, 0.87, 0.50] : [0.90, 0.95, 1.0];
+  starCol[i * 3] = tint[0];
+  starCol[i * 3 + 1] = tint[1];
+  starCol[i * 3 + 2] = tint[2];
+}
+const starGeo = new THREE.BufferGeometry();
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+const starPoints = new THREE.Points(
+  starGeo,
+  new THREE.PointsMaterial({
+    size: 0.13,
+    map: particleTex,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.88,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  })
+);
+scene.add(starPoints);
+
+function createSoftShaftTex(rgbaCenter, rgbaMid) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(256, 256, 4, 256, 256, 248);
+  g.addColorStop(0, rgbaCenter);
+  g.addColorStop(0.4, rgbaMid);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 512, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function addSoftShaft(pos, rgbaCenter, rgbaMid, rotZ = -0.3) {
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(9.0, 14.0),
+    new THREE.MeshBasicMaterial({
+      map: createSoftShaftTex(rgbaCenter, rgbaMid),
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    })
+  );
+  m.position.copy(pos);
+  m.rotation.z = rotZ;
+  scene.add(m);
+  return m;
+}
+
+const stationPositions = [
+  new THREE.Vector3(0.0, -0.30, 0.0),      // Station 1: Instagram Chaos -> Magnetic Feed Core
+  new THREE.Vector3(7.4, 0.45, -8.6),      // Station 2: Empty Algorithm Monitor
+  new THREE.Vector3(14.8, -0.45, -16.5),   // Station 3: 3-Node AI Workflow Pipeline
+  new THREE.Vector3(6.6, -1.35, -24.2),    // Station 4: 10m Script Output + 21 Prompt Cards
+  new THREE.Vector3(0.0, -1.20, -31.5),    // Station 5: Cosmic Axon Outro
+];
+
+const shaft1 = addSoftShaft(new THREE.Vector3(-0.8, 1.5, -3.5), 'rgba(56,189,248,0.18)', 'rgba(56,189,248,0.05)', -0.32);
+const shaft2 = addSoftShaft(new THREE.Vector3(7.4, 1.5, -11.5), 'rgba(251,113,133,0.16)', 'rgba(251,113,133,0.04)', -0.25);
+const shaft3 = addSoftShaft(new THREE.Vector3(14.8, 1.2, -19.2), 'rgba(56,189,248,0.17)', 'rgba(56,189,248,0.05)', 0.25);
+const shaft4 = addSoftShaft(new THREE.Vector3(6.6, 0.8, -26.8), 'rgba(74,222,128,0.17)', 'rgba(74,222,128,0.05)', -0.22);
+
+// Axon Ring Builder
+function buildAxonRing(particleCount = 8500) {
+  const g = new THREE.Group();
+  const pos = new Float32Array(particleCount * 3);
+  const col = new Float32Array(particleCount * 3);
+  for (let i = 0; i < particleCount; i++) {
+    const u = hash01(i * 5 + 11);
+    const v = hash01(i * 5 + 23);
+    const w = hash01(i * 5 + 37);
+    const k = hash01(i * 5 + 53);
+    const angle = u * Math.PI * 2;
+    const tubeA = v * Math.PI * 2;
+    const rMajor = 1.45 + 0.24 * Math.sin(angle * 2.0 + 0.6) + 0.12 * Math.cos(angle * 3.0);
+    const rTube = (0.38 + 0.11 * Math.sin(angle * 3.0 + 1.2)) * Math.pow(w, 0.35);
+    pos[i * 3] = (rMajor + rTube * Math.cos(tubeA)) * Math.cos(angle);
+    pos[i * 3 + 1] = (rMajor + rTube * Math.cos(tubeA)) * Math.sin(angle);
+    pos[i * 3 + 2] = rTube * Math.sin(tubeA) * 1.15;
+    const bright = Math.pow(w, 1.35);
+    col[i * 3] = lerp(0.10, k > 0.72 ? 0.30 : 0.22, bright);
+    col[i * 3 + 1] = lerp(0.16, k > 0.72 ? 0.87 : 0.78, bright);
+    col[i * 3 + 2] = lerp(0.28, k > 0.72 ? 0.55 : 1.0, bright);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const ptsMat = new THREE.PointsMaterial({
+    size: 0.11,
+    map: particleTex,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.94,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const innerTorus = new THREE.Mesh(
+    new THREE.TorusGeometry(1.46, 0.16, 18, 84),
+    new THREE.MeshStandardMaterial({
+      color: 0x091122,
+      metalness: 0.88,
+      roughness: 0.22,
+      emissive: 0x0284c7,
+      emissiveIntensity: 0.28,
+      transparent: true,
+      opacity: 0.75,
+    })
+  );
+  const filament1 = new THREE.Mesh(
+    new THREE.TorusGeometry(1.68, 0.016, 10, 84),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.68 })
+  );
+  filament1.rotation.x = 0.22;
+  const filament2 = new THREE.Mesh(
+    new THREE.TorusGeometry(1.24, 0.014, 10, 84),
+    new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.58 })
+  );
+  filament2.rotation.y = 0.26;
+  g.add(innerTorus, filament1, filament2, new THREE.Points(geo, ptsMat));
+  g.rotation.set(-0.46, 0.34, 0.12);
+  return { group: g, ptsMat, filament1, filament2 };
+}
+
+const axonHero = buildAxonRing(4500);
+axonHero.group.position.set(0.0, -0.30, -4.6);
+axonHero.group.scale.setScalar(1.16);
+scene.add(axonHero.group);
+
+const axonOutro = buildAxonRing(5500);
+axonOutro.group.position.set(0.0, -1.20, -31.5);
+axonOutro.group.scale.setScalar(1.06);
+scene.add(axonOutro.group);
+
+// Synapses connecting stations
+const synapseMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `
+    uniform float uTime;
+    varying vec2 vUv;
+    void main() {
+      float p1 = exp(-pow(fract(vUv.x - uTime * 0.45) - 0.5, 2.0) * 90.0);
+      float p2 = exp(-pow(fract(vUv.x - uTime * 0.45 + 0.5) - 2.0 * 0.0 - 0.5, 2.0) * 110.0);
+      vec3 col = mix(vec3(0.08,0.25,0.52), vec3(0.28,0.92,0.78), clamp(p1 + p2, 0.0, 1.0));
+      gl_FragColor = vec4(col * (0.2 + 0.9 * p1), clamp(0.25 + p1 * 0.70, 0.0, 0.92));
+    }
+  `,
+  transparent: true,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+});
+
+function addSynapse(a, b, arch = 1.3) {
+  const mid = a.clone().add(b).multiplyScalar(0.5);
+  mid.y += arch;
+  const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.022, 6, false), synapseMat));
+}
+addSynapse(stationPositions[0], stationPositions[1], -1.1);
+addSynapse(stationPositions[1], stationPositions[2], -1.1);
+addSynapse(stationPositions[2], stationPositions[3], 1.1);
+addSynapse(stationPositions[3], stationPositions[4], -1.0);
+
+// STATION 1: Instagram Reel Cards + Chaos vs Magnetic Core
+const feedStage = new THREE.Group();
+feedStage.position.copy(stationPositions[0]);
+scene.add(feedStage);
+
+function buildReelPhoneTex() {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 760;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#060d1f';
+  ctx.fillRect(0, 0, 512, 760);
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(20, 20, 472, 720);
+
+  ctx.fillStyle = '#e11d48';
+  ctx.fillRect(46, 52, 220, 48);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 26px monospace';
+  ctx.fillText('POST A CASO', 62, 85);
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = 'bold 46px sans-serif';
+  ctx.fillText('183 VIEWS', 46, 175);
+
+  ctx.fillStyle = 'rgba(251,113,133,0.16)';
+  ctx.fillRect(46, 220, 420, 140);
+  ctx.strokeStyle = '#fb7185';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(46, 220, 420, 140);
+  ctx.fillStyle = '#fda4af';
+  ctx.font = 'bold 26px monospace';
+  ctx.fillText('0 SALVATAGGI · 0 COMMENTI', 64, 282);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText('Senza workflow = tempo perso', 64, 326);
+
+  ctx.fillStyle = 'rgba(74,222,128,0.14)';
+  ctx.fillRect(46, 410, 420, 240);
+  ctx.strokeStyle = '#4ade80';
+  ctx.lineWidth = 5;
+  ctx.strokeRect(46, 410, 420, 240);
+  ctx.fillStyle = '#4ade80';
+  ctx.font = 'bold 28px monospace';
+  ctx.fillText('CON WORKFLOW R.O.F.', 68, 464);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 40px sans-serif';
+  ctx.fillText('3 STEP · 10 MIN', 68, 530);
+  ctx.fillStyle = '#bae6fd';
+  ctx.font = 'bold 24px monospace';
+  ctx.fillText('TREND -> SCRIPT -> CTA KIT', 68, 594);
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const phoneSlab = new THREE.Mesh(
+  new THREE.BoxGeometry(1.36, 1.98, 0.14),
+  new THREE.MeshStandardMaterial({ color: 0x091326, metalness: 0.65, roughness: 0.22 })
+);
+const phoneFace = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.24, 1.84),
+  new THREE.MeshBasicMaterial({ map: buildReelPhoneTex() })
+);
+phoneFace.position.z = 0.08;
+phoneSlab.add(phoneFace);
+phoneSlab.position.set(0, -0.22, 0.55);
+feedStage.add(phoneSlab);
+
+const orbitTiles = [];
+const tileGeo = new THREE.BoxGeometry(0.46, 0.62, 0.05);
+for (let i = 0; i < 6; i++) {
+  const m = new THREE.Mesh(
+    tileGeo,
+    new THREE.MeshStandardMaterial({
+      color: i % 2 === 0 ? 0x0f172a : 0x1e293b,
+      metalness: 0.55,
+      roughness: 0.3,
+      emissive: i % 2 === 0 ? 0xfb7185 : 0x38bdf8,
+      emissiveIntensity: 0.35,
+    })
+  );
+  const ang = (i / 6) * Math.PI * 2;
+  m.position.set(Math.cos(ang) * 1.95, Math.sin(ang) * 0.72 - 0.12, -0.55 + Math.sin(ang) * 0.28);
+  feedStage.add(m);
+  orbitTiles.push({ mesh: m, ang, idx: i });
+}
+
+// STATION 2: Empty Algorithm Monitor
+const problemGroup = new THREE.Group();
+problemGroup.position.copy(stationPositions[1]);
+problemGroup.scale.setScalar(0.74);
+scene.add(problemGroup);
+
+function buildProblemScreenTex() {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 720;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#040917';
+  ctx.fillRect(0, 0, 1024, 720);
+  ctx.strokeStyle = '#fb7185';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(24, 24, 976, 672);
+
+  ctx.fillStyle = '#fb7185';
+  ctx.font = 'bold 34px monospace';
+  ctx.fillText('DIAGNOSI PROFILO • POST IMPROVVISATI', 60, 88);
+
+  // Flat line graph showing stagnant reach
+  ctx.strokeStyle = 'rgba(251,113,133,0.75)';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.moveTo(80, 290);
+  ctx.lineTo(280, 275);
+  ctx.lineTo(480, 315);
+  ctx.lineTo(680, 305);
+  ctx.lineTo(920, 340);
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(251,113,133,0.16)';
+  ctx.fillRect(60, 390, 904, 155);
+  ctx.strokeStyle = '#fb7185';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(60, 390, 904, 155);
+  ctx.fillStyle = '#fecdd3';
+  ctx.font = 'bold 32px monospace';
+  ctx.fillText('PERCHÉ NON CONVERTE:', 88, 444);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 30px sans-serif';
+  ctx.fillText('1. Nessun gancio · 2. Testo da robot · 3. Zero CTA', 88, 502);
+
+  ctx.fillStyle = '#fbbf24';
+  ctx.font = 'bold 26px monospace';
+  ctx.fillText('SOLUZIONE: WORKFLOW AI IN 3 PASSAGGI FISSI ->', 60, 636);
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const probFrame = new THREE.Mesh(
+  new THREE.BoxGeometry(3.18, 2.28, 0.16),
+  new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.24 })
+);
+const probScreen = new THREE.Mesh(
+  new THREE.PlaneGeometry(2.96, 2.08),
+  new THREE.MeshBasicMaterial({ map: buildProblemScreenTex() })
+);
+probScreen.position.z = 0.09;
+const scanBeam = new THREE.Mesh(
+  new THREE.BoxGeometry(3.02, 0.07, 0.04),
+  new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.85 })
+);
+scanBeam.position.z = 0.13;
+problemGroup.add(probFrame, probScreen, scanBeam);
+
+// STATION 3: 3-Node AI Workflow Pipeline (Perplexity + Prompt R.O.F. #09 + CTA KIT)
+const pipelineGroup = new THREE.Group();
+pipelineGroup.position.copy(stationPositions[2]);
+pipelineGroup.position.y -= 0.50;
+pipelineGroup.scale.setScalar(0.72);
+scene.add(pipelineGroup);
+
+function buildPipeNode(num, title, lines, accentHex, xOff) {
+  const g = new THREE.Group();
+  g.position.set(xOff, 0, 0);
+  const box = new THREE.Mesh(
+    new THREE.BoxGeometry(1.18, 1.66, 0.18),
+    new THREE.MeshStandardMaterial({ color: 0x09152b, metalness: 0.55, roughness: 0.22 })
+  );
+  const c = document.createElement('canvas');
+  c.width = 420;
+  c.height = 580;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#040a18';
+  ctx.fillRect(0, 0, 420, 580);
+  ctx.strokeStyle = accentHex;
+  ctx.lineWidth = 8;
+  ctx.strokeRect(14, 14, 392, 552);
+  ctx.fillStyle = accentHex;
+  ctx.font = 'bold 48px monospace';
+  ctx.fillText(num, 34, 86);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText(title, 34, 148);
+
+  lines.forEach((ln, i) => {
+    ctx.fillStyle = 'rgba(255,255,255,0.07)';
+    ctx.fillRect(30, 198 + i * 94, 360, 72);
+    ctx.fillStyle = i === lines.length - 1 ? accentHex : '#e2e8f0';
+    ctx.font = 'bold 23px monospace';
+    ctx.fillText(ln, 44, 242 + i * 94);
+  });
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 1.54), new THREE.MeshBasicMaterial({ map: tex }));
+  face.position.z = 0.10;
+  g.add(box, face);
+  return g;
+}
+
+const node1 = buildPipeNode('01', 'PERPLEXITY', ['3 DOMANDE', 'REALI DEL', 'PUBBLICO'], '#38bdf8', -1.32);
+const node2 = buildPipeNode('02', 'PROMPT #09', ['HOOK IN 2s', '1 PROBLEMA', 'ZERO ROBOT'], '#4ade80', 0.0);
+const node3 = buildPipeNode('03', 'CTA KIT', ['COMMENTA', '"KIT" PER', 'I 21 PROMPT'], '#fbbf24', 1.32);
+pipelineGroup.add(node1, node2, node3);
+
+const conduit = new THREE.QuadraticBezierCurve3(
+  stationPositions[2].clone().add(new THREE.Vector3(-1.05, -1.26, -0.12)),
+  stationPositions[2].clone().add(new THREE.Vector3(0.0, -1.04, -0.12)),
+  stationPositions[2].clone().add(new THREE.Vector3(1.05, -1.26, -0.12))
+);
+const conduitTube = new THREE.Mesh(
+  new THREE.TubeGeometry(conduit, 28, 0.018, 6, false),
+  synapseMat
+);
+scene.add(conduitTube);
+const packets = [];
+for (let i = 0; i < 4; i++) {
+  const pkt = new THREE.Mesh(
+    new THREE.SphereGeometry(0.058, 10, 10),
+    new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0x4ade80 })
+  );
+  scene.add(pkt);
+  packets.push({ mesh: pkt, offset: i * 0.25 });
+}
+
+// STATION 4: "10 MIN" Output Plaque + Kit 21 Cards
+const outputGroup = new THREE.Group();
+outputGroup.position.copy(stationPositions[3]);
+outputGroup.position.y -= 0.40;
+outputGroup.scale.setScalar(0.76);
+scene.add(outputGroup);
+
+function buildOutputPlaque() {
+  const c = document.createElement('canvas');
+  c.width = 640;
+  c.height = 640;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#030816';
+  ctx.fillRect(0, 0, 640, 640);
+  ctx.strokeStyle = '#4ade80';
+  ctx.lineWidth = 14;
+  ctx.strokeRect(24, 24, 592, 592);
+  ctx.fillStyle = '#4ade80';
+  ctx.font = 'bold 185px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('10m', 320, 270);
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = 'bold 36px monospace';
+  ctx.fillText('21 PROMPT PRONTI', 320, 480);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const g = new THREE.Group();
+  const core = new THREE.Mesh(
+    new THREE.BoxGeometry(2.05, 2.05, 0.34),
+    new THREE.MeshStandardMaterial({ color: 0x0b172e, metalness: 0.72, roughness: 0.20 })
+  );
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.92), new THREE.MeshBasicMaterial({ map: tex }));
+  face.position.z = 0.18;
+  const r1 = new THREE.Mesh(
+    new THREE.TorusGeometry(1.36, 0.028, 14, 56),
+    new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.75 })
+  );
+  r1.position.z = -0.24;
+  const r2 = new THREE.Mesh(
+    new THREE.TorusGeometry(1.54, 0.022, 14, 56),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.70 })
+  );
+  r2.position.z = -0.28;
+  g.add(core, face, r1, r2);
+  return { group: g, r1, r2 };
+}
+const plaque10m = buildOutputPlaque();
+outputGroup.add(plaque10m.group);
+
+// DOM handles
+const elB1 = document.getElementById('beat1');
+const elB1Title = document.getElementById('b1-title');
+const elB2 = document.getElementById('beat2');
+const elB2Card = document.getElementById('b2-card');
+const elB2Warn = document.getElementById('b2-warn');
+const elB3 = document.getElementById('beat3');
+const elB3S1 = document.getElementById('b3-step1');
+const elB3S2 = document.getElementById('b3-step2');
+const elB3S3 = document.getElementById('b3-step3');
+const elB4 = document.getElementById('beat4');
+const elB4Card = document.getElementById('b4-card');
+const elB5 = document.getElementById('beat5');
+const elB5Card = document.getElementById('b5-card');
+const elSubWrap = document.getElementById('sub-wrap');
+const elSubPill = document.getElementById('sub-pill');
+const elProgress = document.getElementById('progress-fill');
+
+window.setReelTime = function (t) {
+  elProgress.style.width = `${clamp01(t / DURATION) * 100}%`;
+
+  synapseMat.uniforms.uTime.value = t;
+  axonHero.group.rotation.y = 0.34 + t * 0.14;
+  axonHero.filament1.rotation.z = t * 0.35;
+  axonHero.filament2.rotation.z = -t * 0.28;
+
+  axonOutro.group.rotation.y = Math.sin(t * 0.42) * 0.34;
+  axonOutro.group.rotation.x = -0.32 + Math.sin(t * 0.55) * 0.10;
+  axonOutro.filament1.rotation.z = t * 0.42;
+  axonOutro.filament2.rotation.z = -t * 0.32;
+  starPoints.rotation.y = t * 0.008;
+
+  phoneSlab.rotation.y = Math.sin(t * 0.9) * 0.15;
+  for (const ot of orbitTiles) {
+    const a = ot.ang + t * 0.50;
+    ot.mesh.position.set(Math.cos(a) * 1.95, Math.sin(a * 1.3) * 0.72 - 0.12, -0.55 + Math.sin(a) * 0.28);
+    ot.mesh.rotation.y = a * 0.65;
+  }
+
+  problemGroup.rotation.y = -0.08 + Math.sin(t * 0.8) * 0.06;
+  scanBeam.position.y = Math.sin(t * 2.5) * 0.65;
+
+  node1.position.y = Math.sin(t * 1.8) * 0.05;
+  node2.position.y = Math.sin(t * 1.8 + 1.2) * 0.05;
+  node3.position.y = Math.sin(t * 1.8 + 2.4) * 0.05;
+  conduitTube.visible = t > CUES.b3Start - 0.75 && t < CUES.b4Start + 0.75;
+  for (const dp of packets) {
+    const u = (t * 0.72 + dp.offset) % 1.0;
+    dp.mesh.position.copy(conduit.getPoint(u));
+    dp.mesh.visible = conduitTube.visible;
+  }
+
+  plaque10m.group.rotation.y = Math.sin(t * 1.1) * 0.14;
+  plaque10m.r1.rotation.z = t * 0.85;
+  plaque10m.r2.rotation.z = -t * 0.72;
+
+  const p12 = smoothstep(CUES.b2Start - 0.65, CUES.b2Start + 0.65, t);
+  const p23 = smoothstep(CUES.b3Start - 0.65, CUES.b3Start + 0.65, t);
+  const p34 = smoothstep(CUES.b4Start - 0.65, CUES.b4Start + 0.65, t);
+  const p45 = smoothstep(CUES.b5Start - 0.65, CUES.b5Start + 0.65, t);
+
+  let camX = lerp(-0.35, 0.25, smoothstep(0, CUES.b2Start, t));
+  let camY = lerp(-0.15, 0.28, smoothstep(0, CUES.b2Start, t));
+  let camZ = lerp(5.75, 4.80, smoothstep(0, CUES.b2Start, t));
+  let lookX = 0.0;
+  let lookY = -0.22;
+  let lookZ = -0.20;
+
+  camX = lerp(camX, stationPositions[1].x, p12);
+  camY = lerp(camY, stationPositions[1].y + 0.22, p12);
+  camZ = lerp(camZ, stationPositions[1].z + 7.25, p12);
+  lookX = lerp(lookX, stationPositions[1].x, p12);
+  lookY = lerp(lookY, stationPositions[1].y - 0.12, p12);
+  lookZ = lerp(lookZ, stationPositions[1].z, p12);
+
+  camX = lerp(camX, stationPositions[2].x, p23);
+  camY = lerp(camY, stationPositions[2].y + 0.30, p23);
+  camZ = lerp(camZ, stationPositions[2].z + 7.90, p23);
+  lookX = lerp(lookX, stationPositions[2].x, p23);
+  lookY = lerp(lookY, stationPositions[2].y - 0.14, p23);
+  lookZ = lerp(lookZ, stationPositions[2].z, p23);
+
+  camX = lerp(camX, stationPositions[3].x, p34);
+  camY = lerp(camY, stationPositions[3].y + 0.32, p34);
+  camZ = lerp(camZ, stationPositions[3].z + 8.10, p34);
+  lookX = lerp(lookX, stationPositions[3].x, p34);
+  lookY = lerp(lookY, stationPositions[3].y - 0.14, p34);
+  lookZ = lerp(lookZ, stationPositions[3].z, p34);
+
+  camX = lerp(camX, stationPositions[4].x, p45);
+  camY = lerp(camY, stationPositions[4].y + 0.82, p45);
+  camZ = lerp(camZ, stationPositions[4].z + 9.20, p45);
+  lookX = lerp(lookX, stationPositions[4].x, p45);
+  lookY = lerp(lookY, stationPositions[4].y + 0.45, p45);
+  lookZ = lerp(lookZ, stationPositions[4].z, p45);
+
+  camera.position.set(camX + Math.sin(t * 0.85) * 0.04, camY + Math.cos(t * 0.70) * 0.03, camZ);
+  camera.lookAt(lookX, lookY, lookZ);
+  camera.rotation.z += -0.032 * p12 * (1 - p23);
+
+  cyanKey.position.set(camX - 2.2, camY + 2.5, camZ - 1.5);
+  emeraldRim.position.set(camX + 2.8, camY + 1.5, camZ - 4.5);
+
+  // DOM HUD Transitions
+  elB1.style.opacity = String(1 - smoothstep(CUES.b2Start - 0.35, CUES.b2Start + 0.05, t));
+  const pop1 = springPop(t - 0.06, 13, 6.8);
+  elB1Title.style.transform = `translateY(${lerp(28, 0, pop1)}px) scale(${lerp(0.92, 1.0, pop1)})`;
+
+  const b2Vis = smoothstep(CUES.b2Start - 0.25, CUES.b2Start + 0.15, t) * (1 - smoothstep(CUES.b3Start - 0.35, CUES.b3Start + 0.05, t));
+  elB2.style.opacity = String(b2Vis);
+  elB2Card.style.transform = `translateY(${lerp(22, 0, springPop(t - CUES.b2Start, 14, 6.8))}px)`;
+  const warnStart = CUES.b2WarnWord || (CUES.b2Start + 5.5);
+  elB2Warn.style.opacity = String(smoothstep(warnStart - 0.18, warnStart + 0.22, t));
+
+  const b3Vis = smoothstep(CUES.b3Start - 0.25, CUES.b3Start + 0.15, t) * (1 - smoothstep(CUES.b4Start - 0.35, CUES.b4Start + 0.05, t));
+  elB3.style.opacity = String(b3Vis);
+  const s1On = t >= CUES.step1Word - 0.12;
+  const s2On = t >= CUES.step2Word - 0.12;
+  const s3On = t >= CUES.step3Word - 0.12;
+  const s1Active = s1On && !s2On;
+  const s2Active = s2On && !s3On;
+  const s3Active = s3On;
+  elB3S1.style.opacity = s1On ? '1' : '0.35';
+  elB3S1.style.borderColor = s1On ? '#38bdf8' : 'rgba(56,189,248,0.2)';
+  elB3S1.style.transform = s1Active ? 'scale(1.02)' : 'scale(1)';
+  elB3S2.style.opacity = s2On ? '1' : '0.35';
+  elB3S2.style.borderColor = s2On ? '#4ade80' : 'rgba(74,222,128,0.2)';
+  elB3S2.style.transform = s2Active ? 'scale(1.02)' : 'scale(1)';
+  elB3S3.style.opacity = s3On ? '1' : '0.35';
+  elB3S3.style.borderColor = s3On ? '#fbbf24' : 'rgba(251,191,36,0.2)';
+  elB3S3.style.transform = s3Active ? 'scale(1.02)' : 'scale(1)';
+
+  const b4Vis = smoothstep(CUES.b4Start - 0.25, CUES.b4Start + 0.15, t) * (1 - smoothstep(CUES.b5Start - 0.35, CUES.b5Start + 0.05, t));
+  elB4.style.opacity = String(b4Vis);
+  elB4Card.style.transform = `translateY(${lerp(24, 0, springPop(t - CUES.b4Start, 14, 6.8))}px)`;
+
+  const b5Vis = smoothstep(CUES.b5Start - 0.25, CUES.b5Start + 0.15, t);
+  elB5.style.opacity = String(b5Vis);
+  elB5Card.style.transform = `translateY(${lerp(28, 0, springPop(t - CUES.b5Start, 13, 6.8))}px)`;
+
+  let activePhrase = null;
+  let activePhraseIdx = -1;
+  for (let pi = 0; pi < PHRASES.length; pi++) {
+    const ph = PHRASES[pi];
+    if (t >= ph.start && t <= ph.end + 0.16) { activePhrase = ph; activePhraseIdx = pi; break; }
+  }
+  if (activePhrase) {
+    elSubWrap.style.opacity = '1';
+    let onMask = '';
+    const htmlParts = [];
+    for (let wi = 0; wi < activePhrase.words.length; wi++) {
+      const w = activePhrase.words[wi];
+      const isOn = t >= w.s && t <= w.e + 0.12;
+      onMask += isOn ? '1' : '0';
+      htmlParts.push(`<span class="sub-word ${isOn ? activePhrase.cls : ''}">${w.t}</span>`);
+    }
+    const subKey = `${activePhraseIdx}:${onMask}`;
+    if (window.__LAST_SUB_KEY__ !== subKey) {
+      window.__LAST_SUB_KEY__ = subKey;
+      elSubPill.innerHTML = htmlParts.join('');
+    }
+  } else {
+    elSubWrap.style.opacity = '0';
+  }
+
+  axonHero.group.visible = t < CUES.b2Start + 0.75;
+  feedStage.visible = t < CUES.b2Start + 0.75;
+  shaft1.visible = feedStage.visible;
+  problemGroup.visible = t > CUES.b2Start - 0.75 && t < CUES.b3Start + 0.75;
+  shaft2.visible = problemGroup.visible;
+  pipelineGroup.visible = t > CUES.b3Start - 0.75 && t < CUES.b4Start + 0.75;
+  shaft3.visible = pipelineGroup.visible;
+  outputGroup.visible = t > CUES.b4Start - 0.75 && t < CUES.b5Start + 0.75;
+  shaft4.visible = outputGroup.visible;
+  axonOutro.group.visible = t > CUES.b4Start + 0.35;
+
+  renderer.render(scene, camera);
+};
+
+window.__REEL_READY__ = true;
+</script>
+</body>
+</html>
